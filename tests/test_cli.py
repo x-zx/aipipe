@@ -148,10 +148,20 @@ def test_empty_prompt_rejected(cli_runner, fake_api):
     assert "Prompt cannot be empty" in result.stderr
 
 
-def test_empty_input_rejected(cli_runner, fake_api):
+def test_single_mode_without_input_uses_prompt(cli_runner, fake_api):
+    client, _ = fake_api()
+
+    result = cli_runner.invoke(main, ["hello"], input="")
+
+    assert result.exit_code == 0, result.output
+    assert result.stdout == "OUT:hello\n"
+    assert client.calls[0]["messages"][1]["content"] == "hello"
+
+
+def test_batch_empty_input_rejected(cli_runner, fake_api):
     fake_api()
 
-    result = cli_runner.invoke(main, ["p"], input="  \n ")
+    result = cli_runner.invoke(main, ["--batch", "p"], input="  \n ")
 
     assert result.exit_code == 1
     assert "No input data" in result.stderr

@@ -36,9 +36,10 @@ def create_client(settings: Settings) -> OpenAI:
 
 def build_messages(prompt: str, text: str, system_prompt: str) -> List[Dict[str, str]]:
     """Build chat messages with the prompt first, then the input data."""
+    content = f"{prompt}\n\n{text}" if text else prompt
     return [
         {"role": "system", "content": system_prompt},
-        {"role": "user", "content": f"{prompt}\n\n{text}"},
+        {"role": "user", "content": content},
     ]
 
 

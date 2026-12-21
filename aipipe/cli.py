@@ -133,7 +133,7 @@ def _run_batch(client, input_text: str, prompt: str, settings: Settings) -> None
     "--model",
     "-m",
     default=None,
-    help="AI model to use (default: gpt-4o-mini, or kilo-auto/free in anonymous mode).",
+    help="AI model to use (default: gpt-4o-mini).",
 )
 @click.option(
     "--temperature",
@@ -182,9 +182,7 @@ def main(
     """AI pipeline processing tool.
 
     Reads data from stdin and processes it with an AI model using PROMPT.
-    When neither OPENAI_API_KEY nor OPENAI_BASE_URL is configured, the built-in
-    anonymous gateway (https://api.kilo.ai/api/gateway, model kilo-auto/free)
-    is used.
+    When no data is piped, PROMPT is processed on its own.
     """
     load_env_files()
 
@@ -202,8 +200,9 @@ def main(
 
     prompt_text = _resolve_prompt(prompt_arg, prompt, prompt_file)
 
-    raw_input = sys.stdin.read()
-    if not raw_input.strip():
+    # On a terminal stdin would block waiting for EOF, so treat it as no data.
+    raw_input = "" if sys.stdin.isatty() else sys.stdin.read()
+    if batch and not raw_input.strip():
         raise click.ClickException("No input data.")
 
     try:
